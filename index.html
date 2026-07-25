@@ -110,6 +110,8 @@
   .diff-row-label{color:#64748b}.diff-row-value{font-weight:600}
   .cheaper{color:#15803d}.pricier{color:#b91c1c}
   .overflow-x{overflow-x:auto}.space-y>*+*{margin-top:20px}
+  .btn-print{background:#15803d;color:#fff}.btn-print:hover{background:#166534}
+  .print-row{display:flex;justify-content:center;margin-top:20px;margin-bottom:4px}
   .toast{position:fixed;top:20px;right:20px;padding:12px 18px;border-radius:10px;font-size:.85rem;font-weight:500;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.15);animation:fadeIn .3s ease;max-width:340px;line-height:1.4}
   .toast.success{background:#15803d;color:#fff}.toast.info{background:#2563eb;color:#fff}
   .toast.error{background:#b91c1c;color:#fff}.toast.warning{background:#d97706;color:#fff}
@@ -365,6 +367,141 @@ const[fundData,setFundData]=useState(()=>{
     }
   },[fundData]);
 
+  const handlePrint=useCallback(()=>{
+    // 收集有選擇的基金（佔比>0）
+    const selectedFunds=[];
+    FUND_CONFIG.forEach(f=>{
+      const k=`${f.code}|${f.dividend_type}`;
+      const a=allocs[k]||0;
+      if(a<=0)return;
+      const info=getFundInfo(f.name,fundData);
+      const div=info?.dividend_data?.[0];
+      const nav=info?.latest_nav||0;
+      const amt=div?.amount||0;
+      const bDate=div?.basis_date||'-';
+      const kRate=div?.annual_rate!=null?div.annual_rate.toFixed(2):'-';
+      const nRate=nav>0&&amt>0?((amt/nav)*12*100).toFixed(2):'-';
+      const m=nav>0?(inv*10000*a/100)/nav*amt:0;
+      selectedFunds.push({...f,alloc:a,monthly:m,nav,amt,bDate,kRate,nRate,
+        risk_level:info?.risk_level||f.risk_level});
+    });
+    if(selectedFunds.length===0){showToast('⚠️ 請先選擇至少一支基金（佔比 > 0）','warning');return;}
+
+    // 按幣別分組
+    const byCur=new Map();
+    selectedFunds.forEach(f=>{
+      if(!byCur.has(f.currency))byCur.set(f.currency,[]);
+      byCur.get(f.currency).push(f);
+    });
+
+    // 組合 HTML 表格
+    let tablesHtml='';
+    CURRENCY_ORDER.forEach(cur=>{
+      const funds=byCur.get(cur);
+      if(!funds||!funds.length)return;
+      tablesHtml+=`<h3 style="margin:16px 0 8px;font-size:13px;color:#334155;border-bottom:2px solid #475569;padding-bottom:4px;">${CURRENCY_NAMES[cur]}基金</h3>`;
+      tablesHtml+=`<table><thead><tr>
+        <th>幣別</th><th>總代理</th><th style="text-align:left;">標的名稱</th><th>風險</th>
+        <th>配息方式</th><th>代碼</th><th style="text-align:center;">佔比H(%)</th>
+        <th style="text-align:right;">月配息I</th><th>基準日J</th><th style="text-align:right;">配息率K(%)</th>
+        <th style="text-align:right;">配息金額L</th><th style="text-align:right;">最近淨值M</th>
+        <th style="text-align:right;">配息率N(%)</th>
+      </tr></thead><tbody>`;
+      // 按 agent+name 分組處理 rowSpan
+      const groups=new Map();
+      funds.forEach(f=>{
+        const gk=`${f.agent}|${f.name}`;
+        if(!groups.has(gk))groups.set(gk,[]);
+        groups.get(gk).push(f);
+      });
+      groups.forEach(group=>{
+        group.forEach((f,ci)=>{
+          const rs=group.length;
+          tablesHtml+=`<tr>`;
+          if(ci===0){
+            tablesHtml+=`<td rowspan="${rs}">${cur}</td>`;
+            tablesHtml+=`<td rowspan="${rs}">${f.agent}</td>`;
+            tablesHtml+=`<td rowspan="${rs}" style="text-align:left;max-width:200px;white-space:normal;line-height:1.4;">${f.name}</td>`;
+            tablesHtml+=`<td rowspan="${rs}" style="text-align:center;"><span style="padding:2px 6px;border-radius:3px;font-size:10px;font-weight:600;${f.risk_level==='RR2'?'background:#dbeafe;color:#1d4ed8':f.risk_level==='RR3'?'background:#d1fae5;color:#065f46':'background:#fef3c7;color:#92400e'}">${f.risk_level}</span></td>`;
+          }
+          tablesHtml+=`<td style="text-align:center;color:${f.dividend_type==='dividend'?'#15803d':'#7c3aed'};font-weight:600;">${f.dividend_type==='dividend'?'配現':'配股'}</td>`;
+          tablesHtml+=`<td style="font-family:monospace;font-size:10px;color:#64748b;">${f.code}</td>`;
+          tablesHtml+=`<td style="text-align:center;font-weight:600;">${f.alloc}</td>`;
+          tablesHtml+=`<td style="text-align:right;">${f.monthly>0?f.monthly.toFixed(4):'-'}</td>`;
+          if(ci===0){
+            tablesHtml+=`<td rowspan="${rs}">${f.bDate}</td>`;
+            tablesHtml+=`<td rowspan="${rs}" style="text-align:right;">${f.kRate}</td>`;
+            tablesHtml+=`<td rowspan="${rs}" style="text-align:right;">${f.amt>0?f.amt.toFixed(4):'-'}</td>`;
+            tablesHtml+=`<td rowspan="${rs}" style="text-align:right;">${f.nav>0?f.nav.toFixed(4):'-'}</td>`;
+            tablesHtml+=`<td rowspan="${rs}" style="text-align:right;">${f.nRate}</td>`;
+          }
+          tablesHtml+=`</tr>`;
+        });
+      });
+      tablesHtml+=`</tbody></table>`;
+    });
+
+    // 彙總區塊
+    const sumHtml=`
+      <h3 style="margin:20px 0 10px;font-size:13px;color:#fff;background:linear-gradient(135deg,#15803d,#16a34a);padding:10px 16px;border-radius:8px;">配息彙總</h3>
+      <table style="margin-bottom:0;">
+        <thead><tr>
+          <th style="text-align:center;">配息佔比</th><th style="text-align:center;">配股佔比</th>
+          <th style="text-align:center;">合計比率</th><th style="text-align:center;">月配息合計</th>
+          <th style="text-align:center;">配股合計</th><th style="text-align:center;">年化配息率</th>
+        </tr></thead>
+        <tbody><tr>
+          <td style="text-align:center;font-weight:700;color:#1d4ed8;">${summary.dr.toFixed(2)}%</td>
+          <td style="text-align:center;font-weight:700;color:#7c3aed;">${summary.rr.toFixed(2)}%</td>
+          <td style="text-align:center;font-weight:700;color:#c2410c;">${summary.total.toFixed(2)}%</td>
+          <td style="text-align:center;font-weight:700;color:#15803d;">${summary.dt.toFixed(2)}</td>
+          <td style="text-align:center;font-weight:700;color:#b91c1c;">${summary.rt.toFixed(2)}</td>
+          <td style="text-align:center;font-weight:700;color:#4338ca;">${summary.ar.toFixed(2)}%</td>
+        </tr></tbody>
+      </table>`;
+
+    const genderText=gender==='male'?'男性':'女性';
+    const printHtml=`<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8">
+      <title>安達月配基金試算結果</title>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap');
+        @page{size:A4 landscape;margin:12mm 10mm;}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Noto Sans TC',sans-serif;color:#1e293b;font-size:11px;line-height:1.5;}
+        .print-header{text-align:center;margin-bottom:12px;border-bottom:2px solid #1d4ed8;padding-bottom:8px;}
+        .print-header h1{font-size:18px;font-weight:700;color:#0f172a;margin-bottom:4px;}
+        .print-header p{font-size:11px;color:#64748b;}
+        .info-bar{display:flex;gap:24px;margin-bottom:12px;padding:8px 12px;background:#f8fafc;border-radius:6px;font-size:11px;}
+        .info-bar span{font-weight:600;color:#334155;}
+        .info-bar .label{color:#64748b;font-weight:400;margin-right:4px;}
+        table{width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:4px;}
+        thead tr{background:#f1f5f9;border-bottom:2px solid #cbd5e1;}
+        th{padding:5px 6px;text-align:left;font-weight:600;color:#475569;white-space:nowrap;font-size:10px;}
+        td{padding:5px 6px;border-bottom:1px solid #e2e8f0;color:#334155;white-space:nowrap;}
+        tr:nth-child(even) td{background:#fafbfc;}
+        .footer{margin-top:12px;text-align:center;font-size:9px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:6px;}
+      </style>
+    </head><body>
+      <div class="print-header">
+        <h1>安達月配基金試算結果</h1>
+        <p>資料日期：${dataDate}</p>
+      </div>
+      <div class="info-bar">
+        <span><span class="label">投入金額：</span>${inv} 萬元</span>
+        <span><span class="label">年齡：</span>${age} 歲</span>
+        <span><span class="label">性別：</span>${genderText}</span>
+      </div>
+      ${tablesHtml}
+      ${sumHtml}
+      <div class="footer">安達月配基金試算系統 ─ 列印時間：${new Date().toLocaleString('zh-TW')}</div>
+      <script>window.onload=function(){window.print();}<\/script>
+    </body></html>`;
+
+    const pw=window.open('','_blank','width=1100,height=800');
+    if(pw){pw.document.write(printHtml);pw.document.close();}
+    else{showToast('❌ 無法開啟列印視窗，請允許彈出視窗','error');}
+  },[allocs,inv,age,gender,fundData,summary,dataDate]);
+
   const handleAlloc=(code,dtype,val)=>{
     setAllocs(prev=>({...prev,[`${code}|${dtype}`]:Math.max(0,Math.min(100,Number(val)))}));
   };
@@ -536,6 +673,9 @@ const[fundData,setFundData]=useState(()=>{
             <div className="stat-card indigo"><div className="stat-label">年化配息率</div><div className="stat-value indigo">{summary.ar.toFixed(2)}%</div></div>
           </div>
         </div>
+      </div>
+      <div className="print-row">
+        <button className="btn btn-print" onClick={handlePrint}>🖨️ 列印配息結果</button>
       </div>
       {/* 成本差異分析 */}
       <div className="card">
