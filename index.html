@@ -464,16 +464,17 @@ const[fundData,setFundData]=useState(()=>{
       <title>安達月配基金試算結果</title>
       <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap');
-        @page{size:A4 landscape;margin:14mm 16mm;}
+        @page{size:A4 landscape;margin:12mm 15mm;}
         *{box-sizing:border-box;margin:0;padding:0}
-        body{font-family:'Noto Sans TC',sans-serif;color:#1e293b;font-size:13px;line-height:1.5;}
+        body{font-family:'Noto Sans TC',sans-serif;color:#1e293b;font-size:13px;line-height:1.5;margin:0;padding:0;}
+        .print-wrap{width:100%;overflow:hidden;}
         .print-header{text-align:center;margin-bottom:14px;border-bottom:2px solid #1d4ed8;padding-bottom:10px;}
         .print-header h1{font-size:20px;font-weight:700;color:#0f172a;margin-bottom:4px;}
         .print-header p{font-size:13px;color:#64748b;}
         .info-bar{display:flex;gap:28px;margin-bottom:14px;padding:10px 14px;background:#f8fafc;border-radius:6px;font-size:13px;}
         .info-bar span{font-weight:600;color:#334155;}
         .info-bar .label{color:#64748b;font-weight:400;margin-right:4px;}
-        table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:6px;}
+        table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:6px;table-layout:auto;}
         thead tr{background:#f1f5f9;border-bottom:2px solid #cbd5e1;}
         th{padding:6px 8px;text-align:left;font-weight:600;color:#475569;white-space:nowrap;font-size:12px;}
         td{padding:6px 8px;border-bottom:1px solid #e2e8f0;color:#334155;white-space:nowrap;}
@@ -481,6 +482,7 @@ const[fundData,setFundData]=useState(()=>{
         .footer{margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:8px;}
       </style>
     </head><body>
+      <div class="print-wrap">
       <div class="print-header">
         <h1>安達月配基金試算結果</h1>
         <p>資料日期：${dataDate}</p>
@@ -493,6 +495,7 @@ const[fundData,setFundData]=useState(()=>{
       ${tablesHtml}
       ${sumHtml}
       <div class="footer">安達月配基金試算系統 ─ 列印時間：${new Date().toLocaleString('zh-TW')}</div>
+      </div>
       <script>window.onload=function(){window.print();}<\/script>
     </body></html>`;
 
