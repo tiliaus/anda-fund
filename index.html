@@ -401,10 +401,10 @@ const[fundData,setFundData]=useState(()=>{
       if(!funds||!funds.length)return;
       tablesHtml+=`<h3 style="margin:18px 0 8px;font-size:15px;color:#334155;border-bottom:2px solid #475569;padding-bottom:4px;">${CURRENCY_NAMES[cur]}基金</h3>`;
       tablesHtml+=`<table><colgroup>
-        <col style="width:6%"><col style="width:24%"><col style="width:5%">
-        <col style="width:6%"><col style="width:9%"><col style="width:6%">
+        <col style="width:6%"><col style="width:23%"><col style="width:5%">
+        <col style="width:5%"><col style="width:9%"><col style="width:6%">
         <col style="width:9%"><col style="width:9%"><col style="width:7%">
-        <col style="width:7%"><col style="width:8%"><col style="width:7%">
+        <col style="width:7%"><col style="width:7%"><col style="width:7%">
       </colgroup><thead><tr>
         <th>總代理</th><th style="text-align:left;">標的名稱</th><th>風險</th>
         <th>配息方式</th><th>代碼</th><th style="text-align:center;">佔比H(%)</th>
@@ -447,7 +447,7 @@ const[fundData,setFundData]=useState(()=>{
 
     // 彙總區塊
     const sumHtml=`
-      <h3 style="margin:22px 0 10px;font-size:15px;color:#fff;background:linear-gradient(135deg,#15803d,#16a34a);padding:10px 16px;border-radius:8px;">配息彙總</h3>
+      <h3 style="margin:22px 0 10px;font-size:15px;color:#334155;font-weight:700;border-bottom:2px solid #475569;padding-bottom:4px;">配息彙總</h3>
       <table style="margin-bottom:0;">
         <thead><tr>
           <th style="text-align:center;">配息佔比</th><th style="text-align:center;">配股佔比</th>
@@ -469,10 +469,10 @@ const[fundData,setFundData]=useState(()=>{
       <title>安達月配基金試算結果</title>
       <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap');
-        @page{size:A4 landscape;margin:0;}
+        @page{size:A4 landscape;margin:5mm;}
         *{box-sizing:border-box;margin:0;padding:0}
         html,body{width:100%;margin:0;padding:0;}
-        body{font-family:'Noto Sans TC',sans-serif;color:#1e293b;font-size:13px;line-height:1.5;padding:12mm 15mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+        body{font-family:'Noto Sans TC',sans-serif;color:#1e293b;font-size:13px;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
         .print-wrap{width:100%;overflow:hidden;}
         .print-header{text-align:center;margin-bottom:14px;border-bottom:2px solid #1d4ed8;padding-bottom:10px;}
         .print-header h1{font-size:20px;font-weight:700;color:#0f172a;margin-bottom:4px;}
