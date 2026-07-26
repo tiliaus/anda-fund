@@ -400,7 +400,9 @@ const[fundData,setFundData]=useState(()=>{
       const funds=byCur.get(cur);
       if(!funds||!funds.length)return;
       tablesHtml+=`<h3>${CURRENCY_NAMES[cur]}基金</h3>`;
-      tablesHtml+=`<table><thead><tr>
+      tablesHtml+=`<table><colgroup>
+<col style="width:5%"><col style="width:25%"><col style="width:4%"><col style="width:5%"><col style="width:8%"><col style="width:5%"><col style="width:9%"><col style="width:9%"><col style="width:7%"><col style="width:7%"><col style="width:8%"><col style="width:8%">
+</colgroup><thead><tr>
         <th>總代理</th><th class="c-name">標的名稱</th><th>風險</th>
         <th>配息方式</th><th>代碼</th><th class="c-right">佔比H(%)</th>
         <th class="c-right">月配息I</th><th>基準日J</th><th class="c-right">配息率K(%)</th>
@@ -466,22 +468,22 @@ const[fundData,setFundData]=useState(()=>{
 <meta charset="UTF-8">
 <title>安達月配基金試算結果</title>
 <style>
-@page{size:A4 landscape;margin:5mm;}
+@page{size:A4 landscape;margin:0;}
 *{margin:0;padding:0;box-sizing:border-box;}
-body{font:13px/1.6 'Noto Sans TC',sans-serif;color:#1e293b;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-h1{font-size:20px;text-align:center;margin-bottom:2px;}
-.sub{text-align:center;color:#64748b;font-size:12px;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #1d4ed8;}
-.info{margin-bottom:10px;font-size:13px;color:#334155;}
+body{font:12px/1.6 'Noto Sans TC',sans-serif;color:#1e293b;width:297mm;padding:5mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+h1{font-size:18px;text-align:center;margin-bottom:2px;}
+.sub{text-align:center;color:#64748b;font-size:11px;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #1d4ed8;}
+.info{margin-bottom:8px;font-size:12px;color:#334155;}
 .info b{margin-right:20px;}
-h3{font-size:14px;color:#334155;border-bottom:2px solid #475569;padding-bottom:3px;margin:14px 0 6px;}
-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:4px;}
-th{background:#f1f5f9;border-bottom:2px solid #cbd5e1;padding:4px 5px;font-size:11px;font-weight:600;color:#475569;white-space:nowrap;}
-td{padding:4px 5px;border-bottom:1px solid #e2e8f0;}
-.c-name{text-align:left;white-space:normal;word-break:break-all;}
+h3{font-size:13px;color:#334155;border-bottom:2px solid #475569;padding-bottom:3px;margin:12px 0 5px;}
+table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:4px;table-layout:fixed;}
+th{background:#f1f5f9;border-bottom:2px solid #cbd5e1;padding:3px 4px;font-size:10px;font-weight:600;color:#475569;overflow:hidden;text-overflow:ellipsis;}
+td{padding:3px 4px;border-bottom:1px solid #e2e8f0;overflow:hidden;text-overflow:ellipsis;}
+.c-name{text-align:left;white-space:normal;word-break:break-all;line-height:1.4;}
 .c-right{text-align:right;}
-.c-code{font-family:monospace;font-size:11px;color:#64748b;}
-.rr-badge{padding:1px 5px;border-radius:3px;font-size:11px;font-weight:600;}
-.footer{margin-top:12px;text-align:center;font-size:9px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:6px;}
+.c-code{font-family:monospace;font-size:10px;color:#64748b;}
+.rr-badge{padding:1px 4px;border-radius:3px;font-size:10px;font-weight:600;}
+.footer{margin-top:10px;text-align:center;font-size:9px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:5px;}
 </style>
 </head>
 <body>
