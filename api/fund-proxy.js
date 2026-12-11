@@ -43,6 +43,7 @@ const CODE_MAP = {
   'BGTAL088': { code: 'ACDD145', navPage: 'yp010000', rrPage: 'yp011000', divPage: 'funddividend' },
   'BSUFD061': { code: 'FTZA67',  type: 'foreign' },
   'BSUFD060': { code: 'FTZA67',  type: 'foreign' },
+  'BGZPC042': { code: 'MMG59',   type: 'foreign' },
 };
 
 async function fetchPage(url) {
